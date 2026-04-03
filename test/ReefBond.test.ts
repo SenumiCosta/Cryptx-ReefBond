@@ -23,6 +23,10 @@ describe("ReefBond Protocol", function () {
   /** DHW value scaled by 100 (matching oracle storage) */
   const dhw = (value: number): number => Math.round(value * 100);
 
+  /** Pro-rated 10% annual premium for a given coverage and duration in days */
+  const proratedPremium = (coverage: bigint, durationDays: bigint): bigint =>
+    (coverage * durationDays) / (10n * 365n);
+
   async function deployAll() {
     const { ethers } = await network.connect();
     const [owner, submitter, operator1, operator2, stranger] =
@@ -191,7 +195,7 @@ describe("ReefBond Protocol", function () {
       it("should create a policy with correct premium (10 %)", async function () {
         const { owner, operator1, reefBond, ethers } = await deployAll();
         const coverage = ethers.parseEther("10");
-        const premium = ethers.parseEther("1");
+        const premium = proratedPremium(coverage, 365n); // = coverage / 10 for annual
         const loc = ethers.keccak256(ethers.toUtf8Bytes("Bar Reef"));
 
         await reefBond
@@ -233,13 +237,13 @@ describe("ReefBond Protocol", function () {
         await expect(
           reefBond
             .connect(operator1)
-            .createPolicy(loc, coverage, 0, { value: coverage / 10n })
+            .createPolicy(loc, coverage, 0, { value: proratedPremium(coverage, 1n) })
         ).to.be.revertedWith("ReefBond: invalid duration");
 
         await expect(
           reefBond
             .connect(operator1)
-            .createPolicy(loc, coverage, 366, { value: coverage / 10n })
+            .createPolicy(loc, coverage, 366, { value: proratedPremium(coverage, 366n) })
         ).to.be.revertedWith("ReefBond: invalid duration");
       });
 
@@ -251,14 +255,14 @@ describe("ReefBond Protocol", function () {
         await expect(
           reefBond
             .connect(operator1)
-            .createPolicy(loc, coverage, 365, { value: coverage / 10n })
+            .createPolicy(loc, coverage, 365, { value: proratedPremium(coverage, 365n) })
         ).to.be.revertedWith("ReefBond: insufficient pool liquidity");
       });
 
       it("should add premium to pool balance", async function () {
         const { owner, operator1, reefBond, ethers } = await deployAll();
         const coverage = ethers.parseEther("10");
-        const premium = coverage / 10n;
+        const premium = proratedPremium(coverage, 365n);
         const loc = ethers.keccak256(ethers.toUtf8Bytes("Bar Reef"));
         await reefBond
           .connect(owner)
@@ -282,7 +286,7 @@ describe("ReefBond Protocol", function () {
           const cov = ethers.parseEther("10");
           await reefBond
             .connect(operator1)
-            .createPolicy(loc, cov, 365, { value: cov / 10n });
+            .createPolicy(loc, cov, 365, { value: proratedPremium(cov, 365n) });
         }
         const ids = await reefBond.getPoliciesByOperator(operator1.address);
         expect(ids.length).to.equal(3);
@@ -309,7 +313,7 @@ describe("ReefBond Protocol", function () {
         const coverage = ethers.parseEther("10");
         await reefBond
           .connect(operator1)
-          .createPolicy(loc, coverage, 365, { value: coverage / 10n });
+          .createPolicy(loc, coverage, 365, { value: proratedPremium(coverage, 365n) });
 
         if (!staleOracle) {
           await oracle
@@ -414,7 +418,7 @@ describe("ReefBond Protocol", function () {
         const cov = ethers.parseEther("10");
         await reefBond
           .connect(operator1)
-          .createPolicy(loc, cov, 1, { value: cov / 10n });
+          .createPolicy(loc, cov, 1, { value: proratedPremium(cov, 1n) });
 
         await networkHelpers.time.increase(2 * 24 * 60 * 60);
         await reefBond.expirePolicy(0n);
@@ -453,7 +457,7 @@ describe("ReefBond Protocol", function () {
         const cov = ethers.parseEther("10");
         await reefBond
           .connect(operator1)
-          .createPolicy(loc, cov, 1, { value: cov / 10n });
+          .createPolicy(loc, cov, 1, { value: proratedPremium(cov, 1n) });
 
         const coverageBefore = await reefBond.totalActiveCoverage();
         await networkHelpers.time.increase(2 * 24 * 60 * 60);
@@ -479,7 +483,7 @@ describe("ReefBond Protocol", function () {
         const cov = ethers.parseEther("10");
         await reefBond
           .connect(operator1)
-          .createPolicy(loc, cov, 365, { value: cov / 10n });
+          .createPolicy(loc, cov, 365, { value: proratedPremium(cov, 365n) });
 
         await expect(reefBond.expirePolicy(0n)).to.be.revertedWith(
           "ReefBond: policy not yet expired"
@@ -504,7 +508,7 @@ describe("ReefBond Protocol", function () {
         const cov = ethers.parseEther("10");
         await reefBond
           .connect(operator1)
-          .createPolicy(loc, cov, 365, { value: cov / 10n });
+          .createPolicy(loc, cov, 365, { value: proratedPremium(cov, 365n) });
         expect(await reefBond.isInCooldown(0n)).to.be.false;
       });
 
@@ -524,7 +528,7 @@ describe("ReefBond Protocol", function () {
         const cov = ethers.parseEther("10");
         await reefBond
           .connect(operator1)
-          .createPolicy(loc, cov, 365, { value: cov / 10n });
+          .createPolicy(loc, cov, 365, { value: proratedPremium(cov, 365n) });
         await oracle.connect(submitter).submitReading(loc, dhw(9), 200);
         await reefBond.connect(operator1).checkAndPayout(0n);
         expect(await reefBond.isInCooldown(0n)).to.be.true;
@@ -546,7 +550,7 @@ describe("ReefBond Protocol", function () {
         const cov = ethers.parseEther("10");
         await reefBond
           .connect(operator1)
-          .createPolicy(loc, cov, 365, { value: cov / 10n });
+          .createPolicy(loc, cov, 365, { value: proratedPremium(cov, 365n) });
         await oracle.connect(submitter).submitReading(loc, dhw(6), 120);
         const [d, , fresh] = await reefBond.getCurrentDHW(0n);
         expect(d).to.equal(dhw(6));

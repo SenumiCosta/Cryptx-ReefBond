@@ -198,7 +198,7 @@ contract ReefBond {
         require(coverageAmount > 0,   "ReefBond: zero coverage");
         require(durationDays >= 1 && durationDays <= 365, "ReefBond: invalid duration");
 
-        uint256 premium = coverageAmount / 10; // 10 % annual premium rate
+        uint256 premium = (coverageAmount * durationDays) / (10 * 365); // pro-rated 10 % annual rate
         require(msg.value == premium, "ReefBond: incorrect premium");
 
         // Ensure pool can absorb the new coverage before the premium arrives.
