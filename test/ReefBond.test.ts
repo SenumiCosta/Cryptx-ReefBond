@@ -14,12 +14,6 @@ describe("ReefBond Protocol", function () {
   // Fixtures / helpers
   // -----------------------------------------------------------------------
 
-  /** Keccak-256 of a reef name, mirroring what an operator would pass */
-  function locationId(name: string): string {
-    const { ethers } = network.connect_sync();
-    return ethers.keccak256(ethers.toUtf8Bytes(name));
-  }
-
   /** DHW value scaled by 100 (matching oracle storage) */
   const dhw = (value: number): number => Math.round(value * 100);
 
