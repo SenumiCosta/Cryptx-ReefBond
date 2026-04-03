@@ -1,0 +1,36 @@
+{
+  "name": "cryptx-reefbond",
+  "version": "1.0.0",
+  "description": "Parametric coral-bleaching insurance protocol for Sri Lankan dive operators",
+  "main": "index.js",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:local": "hardhat run scripts/deploy.ts",
+    "deploy": "hardhat run scripts/deploy.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SenumiCosta/Cryptx-ReefBond.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/SenumiCosta/Cryptx-ReefBond/issues"
+  },
+  "homepage": "https://github.com/SenumiCosta/Cryptx-ReefBond#readme",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^3.0.3",
+    "@types/chai": "^5.2.3",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^25.5.2",
+    "hardhat": "^3.3.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.2"
+  },
+  "dependencies": {
+    "solc": "^0.8.34"
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+artifacts/
+cache/
+coverage/
+coverage.json
+typechain/
+typechain-types/
+.env
+*.pkl
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
